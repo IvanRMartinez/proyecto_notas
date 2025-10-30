@@ -7,64 +7,118 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.proyecto_notas.R
+import com.example.proyecto_notas.data.local.Note
+import com.example.proyecto_notas.data.local.Task
+import com.example.proyecto_notas.data.repository.NoteRepository
+import com.example.proyecto_notas.data.repository.TaskRepository
+import com.example.proyecto_notas.di.Graph
+import com.example.proyecto_notas.ui.viewmodel.NoteViewModel
+import com.example.proyecto_notas.ui.viewmodel.NoteViewModelFactory
+import com.example.proyecto_notas.ui.viewmodel.TaskViewModel
+import com.example.proyecto_notas.ui.viewmodel.TaskViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) {
-    var selectedOption by remember { mutableStateOf("") }
-    val noteOption = stringResource(R.string.note_option)
-    val taskOption = stringResource(R.string.task_option)
+    val noteViewModel: NoteViewModel = viewModel(factory = NoteViewModelFactory(NoteRepository(Graph.database.noteDao())))
+    val taskViewModel: TaskViewModel = viewModel(factory = TaskViewModelFactory(TaskRepository(Graph.database.taskDao())))
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(stringResource(R.string.select_entry_type))
-        Spacer(modifier = Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selectedOption == noteOption,
-                onClick = { selectedOption = noteOption }
-            )
-            Text(noteOption, modifier = Modifier.padding(start = 8.dp, end = 16.dp))
-            RadioButton(
-                selected = selectedOption == taskOption,
-                onClick = { selectedOption = taskOption }
-            )
-            Text(taskOption, modifier = Modifier.padding(start = 8.dp))
+    val notes by noteViewModel.allNotes.collectAsState()
+    val tasks by taskViewModel.allTasks.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.app_name)) })
         }
-        Spacer(modifier = Modifier.height(32.dp))
-        Button(
-            onClick = {
-                if (selectedOption == noteOption) {
-                    navController.navigate("addNote")
-                } else if (selectedOption == taskOption) {
-                    navController.navigate("addTask")
-                }
-            },
-            enabled = selectedOption.isNotEmpty()
+    ) { innerPadding ->
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(innerPadding)
+                .padding(16.dp)
         ) {
-            Text(stringResource(R.string.accept_button))
+            // Botones para añadir una nueva nota o tarea
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Button(onClick = { navController.navigate("addNote") }) {
+                    Text(stringResource(R.string.add_note_button))
+                }
+                Button(onClick = { navController.navigate("addTask") }) {
+                    Text(stringResource(R.string.add_task_button))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Sección de Notas
+            Text("Notas", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(notes) { note ->
+                    NoteItem(note = note)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Sección de Tareas
+            Text("Tareas", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(tasks) { task ->
+                    TaskItem(task = task)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NoteItem(note: Note) {
+    Card(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 4.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = note.title, fontWeight = FontWeight.Bold)
+            if (note.description.isNotEmpty()) {
+                Text(text = note.description)
+            }
+        }
+    }
+}
+
+@Composable
+fun TaskItem(task: Task) {
+    Card(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 4.dp)) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = task.title, modifier = Modifier.weight(1f))
+            Checkbox(checked = task.isCompleted, onCheckedChange = null)
         }
     }
 }

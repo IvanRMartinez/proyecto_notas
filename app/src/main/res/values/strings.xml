@@ -17,4 +17,6 @@
     <string name="add_note_title">Nueva Nota</string>
     <string name="attach_file_button">Adjuntar archivo</string>
     <string name="save_note_button">Guardar Nota</string>
+    <string name="add_note_button">Añadir Nota</string>
+    <string name="add_task_button">Añadir Tarea</string>
 </resources>

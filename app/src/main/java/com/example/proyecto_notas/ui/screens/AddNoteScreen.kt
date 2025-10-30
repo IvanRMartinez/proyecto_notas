@@ -25,12 +25,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.proyecto_notas.R
+import com.example.proyecto_notas.data.local.Note
+import com.example.proyecto_notas.data.repository.NoteRepository
+import com.example.proyecto_notas.di.Graph
+import com.example.proyecto_notas.ui.viewmodel.NoteViewModel
+import com.example.proyecto_notas.ui.viewmodel.NoteViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddNoteScreen(navController: NavController, modifier: Modifier = Modifier) {
+    val viewModel: NoteViewModel = viewModel(
+        factory = NoteViewModelFactory(NoteRepository(Graph.database.noteDao()))
+    )
+
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
 
@@ -69,14 +79,13 @@ fun AddNoteScreen(navController: NavController, modifier: Modifier = Modifier) {
                 label = { Text(stringResource(R.string.description_label)) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f) // Ocupa el espacio disponible
+                    .weight(1f)
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = { /* TODO: Lógica para adjuntar multimedia */ }) {
-                Text(stringResource(R.string.attach_file_button))
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = { /* TODO: Lógica para guardar la nota */ }) {
+            Button(onClick = {
+                viewModel.insert(Note(title = title, description = description))
+                navController.navigateUp()
+            }) {
                 Text(stringResource(R.string.save_note_button))
             }
         }

@@ -1,4 +1,3 @@
-
 package com.example.proyecto_notas
 
 import android.os.Bundle
@@ -14,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.proyecto_notas.di.Graph
 import com.example.proyecto_notas.ui.screens.AddNoteScreen
 import com.example.proyecto_notas.ui.screens.AddTaskScreen
 import com.example.proyecto_notas.ui.screens.NoteTypeScreen
@@ -22,6 +22,7 @@ import com.example.proyecto_notas.ui.theme.Proyecto_notasTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Graph.provide(this)
         enableEdgeToEdge()
         setContent {
             Proyecto_notasTheme {
