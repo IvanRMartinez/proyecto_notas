@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -73,7 +77,10 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
             Spacer(modifier = Modifier.height(8.dp))
             LazyColumn(modifier = Modifier.weight(1f)) {
                 items(notes) { note ->
-                    NoteItem(note = note)
+                    NoteItem(
+                        note = note,
+                        onDeleteClick = { noteViewModel.delete(note) }
+                    )
                 }
             }
 
@@ -92,14 +99,22 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun NoteItem(note: Note) {
+fun NoteItem(note: Note, onDeleteClick: () -> Unit) {
     Card(modifier = Modifier
         .fillMaxWidth()
         .padding(vertical = 4.dp)) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = note.title, fontWeight = FontWeight.Bold)
-            if (note.description.isNotEmpty()) {
-                Text(text = note.description)
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(vertical = 16.dp)) {
+                Text(text = note.title, fontWeight = FontWeight.Bold)
+                if (note.description.isNotEmpty()) {
+                    Text(text = note.description)
+                }
+            }
+            IconButton(onClick = onDeleteClick) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete Note")
             }
         }
     }
