@@ -30,8 +30,6 @@ import androidx.navigation.NavController
 import com.example.proyecto_notas.R
 import com.example.proyecto_notas.data.local.Note
 import com.example.proyecto_notas.data.local.Task
-import com.example.proyecto_notas.data.repository.NoteRepository
-import com.example.proyecto_notas.data.repository.TaskRepository
 import com.example.proyecto_notas.di.Graph
 import com.example.proyecto_notas.ui.viewmodel.NoteViewModel
 import com.example.proyecto_notas.ui.viewmodel.NoteViewModelFactory
@@ -41,8 +39,8 @@ import com.example.proyecto_notas.ui.viewmodel.TaskViewModelFactory
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) {
-    val noteViewModel: NoteViewModel = viewModel(factory = NoteViewModelFactory(NoteRepository(Graph.database.noteDao())))
-    val taskViewModel: TaskViewModel = viewModel(factory = TaskViewModelFactory(TaskRepository(Graph.database.taskDao())))
+    val noteViewModel: NoteViewModel = viewModel(factory = NoteViewModelFactory(Graph.noteRepository))
+    val taskViewModel: TaskViewModel = viewModel(factory = TaskViewModelFactory(Graph.taskRepository))
 
     val notes by noteViewModel.allNotes.collectAsState()
     val tasks by taskViewModel.allTasks.collectAsState()

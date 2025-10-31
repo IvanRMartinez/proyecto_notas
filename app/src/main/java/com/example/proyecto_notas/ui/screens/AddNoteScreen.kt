@@ -29,7 +29,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.proyecto_notas.R
 import com.example.proyecto_notas.data.local.Note
-import com.example.proyecto_notas.data.repository.NoteRepository
 import com.example.proyecto_notas.di.Graph
 import com.example.proyecto_notas.ui.viewmodel.NoteViewModel
 import com.example.proyecto_notas.ui.viewmodel.NoteViewModelFactory
@@ -38,7 +37,7 @@ import com.example.proyecto_notas.ui.viewmodel.NoteViewModelFactory
 @Composable
 fun AddNoteScreen(navController: NavController, modifier: Modifier = Modifier) {
     val viewModel: NoteViewModel = viewModel(
-        factory = NoteViewModelFactory(NoteRepository(Graph.database.noteDao()))
+        factory = NoteViewModelFactory(Graph.noteRepository)
     )
 
     var title by remember { mutableStateOf("") }

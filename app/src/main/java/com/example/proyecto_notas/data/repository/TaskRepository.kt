@@ -4,18 +4,25 @@ import com.example.proyecto_notas.data.local.Task
 import com.example.proyecto_notas.data.local.TaskDao
 import kotlinx.coroutines.flow.Flow
 
-class TaskRepository(private val taskDao: TaskDao) {
-    val allTasks: Flow<List<Task>> = taskDao.getAllTasks()
+interface TaskRepository {
+    val allTasks: Flow<List<Task>>
+    suspend fun insert(task: Task)
+    suspend fun delete(task: Task)
+    suspend fun update(task: Task)
+}
 
-    suspend fun insert(task: Task) {
+class TaskRepositoryImpl(private val taskDao: TaskDao) : TaskRepository {
+    override val allTasks: Flow<List<Task>> = taskDao.getAllTasks()
+
+    override suspend fun insert(task: Task) {
         taskDao.insert(task)
     }
 
-    suspend fun delete(task: Task) {
+    override suspend fun delete(task: Task) {
         taskDao.delete(task)
     }
 
-    suspend fun update(task: Task) {
+    override suspend fun update(task: Task) {
         taskDao.update(task)
     }
 }

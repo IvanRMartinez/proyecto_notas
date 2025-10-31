@@ -32,7 +32,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.proyecto_notas.R
 import com.example.proyecto_notas.data.local.Task
-import com.example.proyecto_notas.data.repository.TaskRepository
 import com.example.proyecto_notas.di.Graph
 import com.example.proyecto_notas.ui.viewmodel.TaskViewModel
 import com.example.proyecto_notas.ui.viewmodel.TaskViewModelFactory
@@ -41,7 +40,7 @@ import com.example.proyecto_notas.ui.viewmodel.TaskViewModelFactory
 @Composable
 fun AddTaskScreen(navController: NavController, modifier: Modifier = Modifier) {
     val viewModel: TaskViewModel = viewModel(
-        factory = TaskViewModelFactory(TaskRepository(Graph.database.taskDao()))
+        factory = TaskViewModelFactory(Graph.taskRepository)
     )
 
     var title by remember { mutableStateOf("") }
