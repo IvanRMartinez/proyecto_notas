@@ -10,9 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.proyecto_notas.di.Graph
 import com.example.proyecto_notas.ui.screens.AddNoteScreen
 import com.example.proyecto_notas.ui.screens.AddTaskScreen
@@ -36,11 +38,22 @@ class MainActivity : ComponentActivity() {
                         composable("noteType") {
                             NoteTypeScreen(navController = navController)
                         }
-                        composable("addNote") {
-                            AddNoteScreen(navController = navController)
+                        composable(
+                            route = "addNote/{noteId}",
+                            arguments = listOf(navArgument("noteId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val noteId = backStackEntry.arguments?.getLong("noteId") ?: 0L
+                            AddNoteScreen(
+                                navController = navController,
+                                noteId = noteId
+                            )
                         }
-                        composable("addTask") {
-                            AddTaskScreen(navController = navController)
+                        composable(
+                            route = "addTask/{taskId}",
+                            arguments = listOf(navArgument("taskId") { type = NavType.IntType })
+                        ) {
+                            val taskId = it.arguments?.getInt("taskId") ?: 0
+                            AddTaskScreen(navController = navController, taskId = taskId)
                         }
                     }
                 }

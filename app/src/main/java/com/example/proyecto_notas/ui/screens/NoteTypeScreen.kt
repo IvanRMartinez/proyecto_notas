@@ -1,5 +1,6 @@
 package com.example.proyecto_notas.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,10 +63,10 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
         ) {
             // Botones para añadir una nueva nota o tarea
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Button(onClick = { navController.navigate("addNote") }) {
+                Button(onClick = { navController.navigate("addNote/0") }) {
                     Text(stringResource(R.string.add_note_button))
                 }
-                Button(onClick = { navController.navigate("addTask") }) {
+                Button(onClick = { navController.navigate("addTask/0") }) {
                     Text(stringResource(R.string.add_task_button))
                 }
             }
@@ -79,7 +80,8 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
                 items(notes) { note ->
                     NoteItem(
                         note = note,
-                        onDeleteClick = { noteViewModel.delete(note) }
+                        onDeleteClick = { noteViewModel.delete(note) },
+                        onNoteClick = { noteToEdit -> navController.navigate("addNote/${noteToEdit.id}") }
                     )
                 }
             }
@@ -91,7 +93,12 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
             Spacer(modifier = Modifier.height(8.dp))
             LazyColumn(modifier = Modifier.weight(1f)) {
                 items(tasks) { task ->
-                    TaskItem(task = task)
+                    TaskItem(
+                        task = task,
+                        onCheckedChange = { isChecked -> taskViewModel.update(task.copy(isCompleted = isChecked)) },
+                        onDeleteClick = { taskViewModel.delete(task) },
+                        onTaskClick = { taskToEdit -> navController.navigate("addTask/${taskToEdit.id}")}
+                    )
                 }
             }
         }
@@ -99,10 +106,17 @@ fun NoteTypeScreen(navController: NavController, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun NoteItem(note: Note, onDeleteClick: () -> Unit) {
-    Card(modifier = Modifier
-        .fillMaxWidth()
-        .padding(vertical = 4.dp)) {
+fun NoteItem(
+    note: Note,
+    onDeleteClick: () -> Unit,
+    onNoteClick: (Note) -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable { onNoteClick(note) }
+    ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -121,17 +135,26 @@ fun NoteItem(note: Note, onDeleteClick: () -> Unit) {
 }
 
 @Composable
-fun TaskItem(task: Task) {
+fun TaskItem(
+    task: Task,
+    onCheckedChange: (Boolean) -> Unit,
+    onDeleteClick: () -> Unit,
+    onTaskClick: (Task) -> Unit
+) {
     Card(modifier = Modifier
         .fillMaxWidth()
-        .padding(vertical = 4.dp)) {
+        .padding(vertical = 4.dp)
+        .clickable { onTaskClick(task) }
+    ) {
         Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(text = task.title, modifier = Modifier.weight(1f))
-            Checkbox(checked = task.isCompleted, onCheckedChange = null)
+            Checkbox(checked = task.isCompleted, onCheckedChange = onCheckedChange)
+            IconButton(onClick = onDeleteClick) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete Task")
+            }
         }
     }
 }

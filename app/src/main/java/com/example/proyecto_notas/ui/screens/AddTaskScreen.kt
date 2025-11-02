@@ -20,6 +20,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,18 +40,28 @@ import com.example.proyecto_notas.ui.viewmodel.TaskViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTaskScreen(navController: NavController, modifier: Modifier = Modifier) {
+fun AddTaskScreen(navController: NavController, taskId: Int, modifier: Modifier = Modifier) {
     val viewModel: TaskViewModel = viewModel(
         factory = TaskViewModelFactory(Graph.taskRepository)
     )
+    val tasks by viewModel.allTasks.collectAsState()
+
+    val taskToEdit = if (taskId == 0) null else tasks.find { it.id == taskId }
 
     var title by remember { mutableStateOf("") }
     var isCompleted by remember { mutableStateOf(false) }
 
+    LaunchedEffect(taskToEdit) {
+        if (taskToEdit != null) {
+            title = taskToEdit.title
+            isCompleted = taskToEdit.isCompleted
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.add_task_title)) },
+                title = { Text(stringResource(if (taskId == 0) R.string.add_task_title else R.string.edit_task_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
@@ -88,7 +100,14 @@ fun AddTaskScreen(navController: NavController, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.weight(1f)) // Empuja el botón hacia abajo
 
             Button(onClick = {
-                viewModel.insert(Task(title = title, isCompleted = isCompleted))
+                val task = taskToEdit?.copy(title = title, isCompleted = isCompleted)
+                    ?: Task(title = title, isCompleted = isCompleted)
+
+                if (taskId == 0) {
+                    viewModel.insert(task)
+                } else {
+                    viewModel.update(task)
+                }
                 navController.navigateUp()
             }) {
                 Text(stringResource(R.string.save_task_button))
